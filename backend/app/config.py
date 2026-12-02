@@ -2,6 +2,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -11,6 +12,16 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_prefix="F1_", extra="ignore")
 
     database_url: str = "postgresql+psycopg://f1:f1@localhost:5432/f1strategy"
+    @field_validator("database_url")
+    @classmethod
+    def _normalise_url(cls, v: str) -> str:
+        """Hosts (Neon, Render, Heroku) hand out postgres:// or postgresql:// URLs; this app uses the psycopg v3 driver."""
+        v = v.strip().strip("'\"")
+        for prefix in ("postgresql://", "postgres://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
+
     db_pool_size: int = 5
     db_max_overflow: int = 10
 
