@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "f1-race-strategy-and-lap-time-prediction",
+  "compatibility_date": "2026-11-29",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "frontend/dist",
+    "not_found_handling": "single-page-application"
+  }
+}

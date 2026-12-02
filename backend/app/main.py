@@ -23,7 +23,7 @@ def create_app() -> FastAPI:
     # oversubscribes the CPU (measured: multi-second latency for ~0.1 s of work). Serving uses 1 native thread/request.
     threadpool_limits(limits=1)
     app = FastAPI(title="F1 Race Strategy & Lap-Time Prediction", version="1.0.0")
-    app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in s.cors_origins.split(",")], allow_methods=["*"], allow_headers=["*"])
+    app.add_middleware(CORSMiddleware, allow_origins=[o.strip().rstrip("/") for o in s.cors_origins.split(",") if o.strip()], allow_methods=["*"], allow_headers=["*"])
 
     @app.middleware("http")
     async def request_log(request: Request, call_next):  # type: ignore[no-untyped-def]

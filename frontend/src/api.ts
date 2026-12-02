@@ -20,10 +20,13 @@ function describe(detail: unknown): string {
   return 'Request failed'
 }
 
+/** Build-time API origin (e.g. https://my-api.onrender.com). Empty = same origin, i.e. the dev/nginx proxy. */
+const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').trim().replace(/\/+$/, '')
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
   try {
-    res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...init })
+    res = await fetch(API_BASE + path, { headers: { 'Content-Type': 'application/json' }, ...init })
   } catch {
     throw new ApiError(0, 'Cannot reach the backend API. Is the server running?')
   }

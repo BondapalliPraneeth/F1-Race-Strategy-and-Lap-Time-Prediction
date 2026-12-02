@@ -52,3 +52,11 @@ Secrets are never committed; `.env` is git-ignored.
    The script copies every table in dependency order, fixes Postgres id sequences and embeds each model file into `model_versions.artifact_blob`.
 4. **Render API service:** set `F1_DATABASE_URL` (same value) and `F1_CORS_ORIGINS` (the frontend origin, no trailing slash). The model is loaded from the database copy when the file is not on disk, so no persistent disk is needed. After retraining, re-run the copy with `--replace` (or train directly against Neon).
 5. Neon free computes suspend when idle; the first request after a pause is slower.
+
+## Cloudflare (frontend) + Render (API)
+
+In the Cloudflare Workers/Pages project settings:
+* **Build command:** `cd frontend && npm ci && npm run build`
+* **Deploy command:** `npx wrangler deploy` (reads the repo-root `wrangler.jsonc`, which serves `frontend/dist` with SPA routing)
+* **Build variable:** `VITE_API_URL` = your Render API origin, e.g. `https://f1-strategy-api-xo8x.onrender.com` (no trailing slash). It is baked in at build time, so change it and redeploy to repoint.
+On the Render API service set `F1_CORS_ORIGINS` to the Cloudflare site origin (comma-separate several; a trailing slash is ignored).
