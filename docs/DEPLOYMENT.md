@@ -40,3 +40,15 @@ Secrets are never committed; `.env` is git-ignored.
 * Model artifacts are files plus a `model_versions` row (the newest trained version becomes active).
 * Health: `GET /api/health`. Logs are structured (JSON when `F1_LOG_JSON=true`).
 * CI (`.github/workflows/ci.yml`): lint/type/test on PostgreSQL, frontend build/test, Playwright E2E, compose smoke test.
+
+## Neon + Render (hosted)
+
+1. **Database (Neon):** create a project, copy the **direct** (non-pooler) connection string and change the scheme to `postgresql+psycopg://`, keeping `?sslmode=require`. Put it in `backend/../.env` (git-ignored) as `F1_DATABASE_URL`; never commit it or paste it in chat.
+2. **Schema:** `cd backend && python -m app.cli migrate` (the Render container also runs this on start).
+3. **Data and model:** either ingest from scratch, or copy a finished local database in one go:
+   ```bash
+   F1_SOURCE_URL=sqlite:///data/dev.db F1_TARGET_URL=$F1_DATABASE_URL python scripts/copy_db.py   # add --replace to overwrite
+   ```
+   The script copies every table in dependency order, fixes Postgres id sequences and embeds each model file into `model_versions.artifact_blob`.
+4. **Render API service:** set `F1_DATABASE_URL` (same value) and `F1_CORS_ORIGINS` (the frontend origin, no trailing slash). The model is loaded from the database copy when the file is not on disk, so no persistent disk is needed. After retraining, re-run the copy with `--replace` (or train directly against Neon).
+5. Neon free computes suspend when idle; the first request after a pause is slower.

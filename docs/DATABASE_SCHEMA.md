@@ -25,7 +25,7 @@ erDiagram
     stints { int id PK int race_id FK string driver_id FK int stint_number int start_lap int end_lap string compound string compound_source }
     weather { int id PK int race_id FK int lap_number float air_temp_c float track_temp_c float humidity_pct float wind_speed_ms bool rainfall string source }
     ingestion_runs { int id PK string source int season int round string status int laps_loaded int rows_rejected string detail datetime started_at }
-    model_versions { int id PK string name datetime created_at bool is_active string artifact_path json feature_spec json hyperparameters json train_races json test_races json metrics string data_fingerprint int random_seed }
+    model_versions { int id PK string name datetime created_at bool is_active string artifact_path blob artifact_blob json feature_spec json hyperparameters json train_races json test_races json metrics string data_fingerprint int random_seed }
 ```
 
 ## Constraints and indexes

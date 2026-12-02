@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     UniqueConstraint,
     func,
@@ -159,6 +160,8 @@ class ModelVersion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     is_active: Mapped[bool] = mapped_column(Boolean, default=False)
     artifact_path: Mapped[str] = mapped_column(String(512))
+    # the serialised model itself, so hosts with an ephemeral disk (Render free) still have it; deferred = not loaded in listings
+    artifact_blob: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
     feature_spec: Mapped[dict] = mapped_column(JSON)
     hyperparameters: Mapped[dict] = mapped_column(JSON)
     train_races: Mapped[list] = mapped_column(JSON)

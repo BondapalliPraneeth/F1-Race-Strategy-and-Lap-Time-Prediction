@@ -6,6 +6,7 @@ Protocol
   * Three quantile models (p10, p50, p90) give a point estimate and an 80 % prediction interval.
   * Reported against two naive baselines on the same test laps.
 """
+import io
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -193,10 +194,17 @@ def train_and_register(session: Session, test_races: int = 4, name: str = "lapti
     path = out / f"{name}_v{mv.id}.joblib"
     joblib.dump(bundle, path)
     mv.artifact_path = str(path)
+    mv.artifact_blob = path.read_bytes()
     session.commit()
     log.info("model_registered", id=mv.id, mae=metrics["mae_ms"], baseline=metrics["baseline_circuit_median_mae_ms"])
     return mv
 
 
 def load_bundle(mv: ModelVersion) -> Bundle:
-    return joblib.load(mv.artifact_path)  # type: ignore[no-any-return]
+    """Prefer the file on disk; fall back to the copy stored in the database (cloud hosts lose local files on redeploy).
+    The blob is a pickle: it is only ever written by our own training code into our own database, never user input."""
+    if Path(mv.artifact_path).is_file():
+        return joblib.load(mv.artifact_path)  # type: ignore[no-any-return]
+    if mv.artifact_blob:
+        return joblib.load(io.BytesIO(mv.artifact_blob))  # type: ignore[no-any-return]
+    raise FileNotFoundError(f"model artifact missing: {mv.artifact_path} and no copy stored in the database")
